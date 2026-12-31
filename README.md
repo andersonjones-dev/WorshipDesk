@@ -1,0 +1,10 @@
+# WorshipDesk
+Song library, service planner and live worship mode for worship teams. No build step.
+
+- css/tokens.css: colours, type and the three moods (amber, electric, monochrome)
+- css/app.css: layout, rail and components
+- art/: original background artwork
+- js/: screens; js/store.js is the place to add sync later
+- sw.js: offline cache; bump VERSION on every release
+
+Current limit: data is saved on one device only. Contemporary songs and team names are made-up samples.
