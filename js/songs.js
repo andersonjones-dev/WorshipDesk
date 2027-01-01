@@ -36,6 +36,7 @@
     ${!s.key ? '' : `${U().stepper(key, key === s.key ? 'Transpose to preview. Tap the key to hear it' : `Preview only, library stays in ${s.key}`)}
     <label class="switch"><input type="checkbox" data-change="chords" ${W.state.chords ? 'checked' : ''}><span>Show chords</span></label>`}</div><div class="main-col">
     ${s.doubt ? `<section class="check"><h2>Please check these words</h2><p>A computer read this song from the book. ${s.doubt.length === 1 ? 'One line' : s.doubt.length + ' lines'} may be wrong:</p><ul>${s.doubt.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${W.canEdit() ? `<button class="btn outline small" data-act="checked" data-id="${id}">Mark as checked</button>` : ''}</section>` : ''}
+    ${W.canEdit() && s.chart.trim() ? `<button class="btn outline wide" data-act="chords-pick" data-id="${id}">${/\[[^\]]+\]/.test(s.chart) ? 'Edit chords' : 'Add chords'}</button>` : ''}
     <article class="paper">${U().chart(s, key, W.state.chords)}</article>
     ${W.follow.parts(s).length > 1 ? `<section class="block"><h2>Singing order</h2><p>${W.follow.sequence(s).map(p => esc(p.label)).join(', ')}</p>${W.canEdit() ? `<button class="btn outline small" data-act="order-edit" data-id="${id}">Change the order</button>` : ''}</section>` : ''}
     ${s.refs.length ? `<section class="block"><h2>Scripture</h2><p>${s.refs.map(r => `<span class="ref">${esc(r)}</span>`).join('')}</p></section>` : ''}
@@ -65,12 +66,14 @@
         ${select('Kind', 'type', d.type, [['hymn','Traditional hymn'],['contemporary','Contemporary worship']].concat(d.type === 'book' ? [['book','Song book']] : []))}
         <div class="trio">${select('Key', 'key', d.key, [['','Not set']].concat(W.music.MAJOR.concat(W.music.MINOR).map(k => [k,k])))}${field('Tempo (bpm)', 'tempo', d.tempo, 'type="number" inputmode="numeric" min="30" max="260"')}${field('Time', 'meter', d.meter)}</div>
         ${field('Scripture references', 'refs', d.refs, 'placeholder="Psalm 23, John 3:16"')}
-        <label class="lab">Lyrics and chords<textarea class="field mono" name="chart" rows="10" placeholder="# Verse 1&#10;[G]Lyrics with [C]chords in brackets">${esc(d.chart)}</textarea></label>
+        <button type="button" class="btn outline wide" data-do="pick">Add chords by tapping words</button><label class="lab">Lyrics and chords<textarea class="field mono" name="chart" rows="10" placeholder="# Verse 1&#10;[G]Lyrics with [C]chords in brackets">${esc(d.chart)}</textarea></label>
         <p class="hint">Start a section with #. Put each chord in [brackets] just before its syllable.</p>
         <label class="lab">Notes<textarea class="field" name="notes" rows="3">${esc(d.notes)}</textarea></label>
         <p class="error" role="alert"></p><button type="button" class="btn wide" data-do="save">Save song</button>${old ? '<button type="button" class="btn quiet danger-text wide" data-do="del">Delete song</button>' : ''}</form>`,
       ready: b => b.querySelector('form').onsubmit = e => { e.preventDefault(); save(); },
-      on:{ save:() => save(), del:() => remove(old, sh) } });
+      on:{ pick:() => { const box = sh.body.querySelector('[name=chart]'), sel = sh.body.querySelector('[name=key]');
+        W.chords.open({ chart: box.value, key: sel.value, title: sh.body.querySelector('[name=title]').value, onSave: (chart, key) => { box.value = chart; if (/\[[^\]]+\]/.test(chart)) sel.value = key; d.chart = chart; U().toast('Now tap Save song to keep it'); } }); },
+        save:() => save(), del:() => remove(old, sh) } });
     function save() {
       const v = U().read(sh.body);
       if (!v.title) { sh.body.querySelector('.error').textContent = 'Give the song a title to save it.'; sh.body.querySelector('[name=title]').focus(); return; }
@@ -82,7 +85,7 @@
         const count = W.follow.parts(old).length;
         Object.assign(old, v); delete viewKey[old.id];
         if (W.follow.parts(old).length !== count) { delete old.order; delete old.chorus; }
-        if (old.doubt) { old.doubt = old.doubt.filter(l => old.chart.includes(l)); if (!old.doubt.length) delete old.doubt; }
+        if (old.doubt) { old.doubt = old.doubt.filter(l => old.chart.replace(/\[[^\]]*\]/g, '').includes(l)); if (!old.doubt.length) delete old.doubt; }
       } else W.state.songs.push(song = Object.assign({ id:W.uid() }, v));
       W.save(); sh.close(); U().toast(old ? 'Song saved' : 'Song added to the library');
       if (old) W.app.render(); else location.hash = 'song-' + song.id;
