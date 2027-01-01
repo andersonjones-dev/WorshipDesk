@@ -59,7 +59,7 @@
     'add-song':() => W.services.addSong(svc()), 'add-section':() => W.services.addSection(svc()),
     item:b => W.services.item(svc(), b.dataset.id), 'open-song':b => location.hash = 'song-' + b.dataset.id,
     role:b => W.services.role(svc(), b.dataset.id), 'role-new':() => W.services.role(svc()),
-    preview:() => W.services.preview(svc()), send:() => W.project.send(svc()),
+    preview:() => W.services.preview(svc()), send:() => W.project.send(svc()), hear:b => W.hear(b.dataset.key),
     'live-go':b => W.live.go(Number(b.dataset.v)), 'live-key':b => W.live.key(Number(b.dataset.v)), 'live-list':() => W.live.list(),
     'live-chords':() => { W.state.chords = !W.state.chords; W.save(); render(); },
     'live-size':b => { W.state.liveSize = Math.round(Math.max(.8, Math.min(1.8, W.state.liveSize + Number(b.dataset.v))) * 10) / 10; W.save(); render(); },

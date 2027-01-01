@@ -138,7 +138,7 @@
   function addSong(v) {
     const { esc, icon } = U(); let text = '', added = 0;
     const rows = () => { const t = text.toLowerCase(); const l = W.state.songs.filter(s => W.matches(s, t)).sort((a,b) => a.title.localeCompare(b.title));
-      return l.length ? l.map(s => { const n = v.items.filter(i => i.songId === s.id).length; return `<li><button data-do="pick" data-id="${s.id}"><span><b>${esc(s.title)}</b><small>${esc(s.artist)}, ${s.key ? 'key ' + esc(s.key) : 'song ' + esc(W.tag(s, ''))}${n ? '. In this service' : ''}</small></span>${icon('plus')}</button></li>`; }).join('') : '<li class="hint">No songs match. Add new songs from the Songs tab.</li>'; };
+      return l.length ? l.map(s => { const n = v.items.filter(i => i.songId === s.id).length; return `<li><button data-do="pick" data-id="${s.id}"><span><b>${esc(s.title)}</b><small>${esc(s.artist)}, ${s.key ? 'key ' + esc(s.key) : 'song ' + esc(W.tag(s, ''))}${W.sungText(s.id) ? '. ' + W.sungText(s.id) : ''}${n ? '. In this service' : ''}</small></span>${icon('plus')}</button></li>`; }).join('') : '<li class="hint">No songs match. Add new songs from the Songs tab.</li>'; };
     const sh = U().sheet({ title:'Add songs',
       html: () => `<div class="search">${icon('search')}<input type="search" placeholder="Title, number or artist" aria-label="Search songs" value="${esc(text)}"></div><ul class="picks">${rows()}</ul><button class="btn wide sticky" data-x>Done</button>`,
       ready: b => b.querySelector('input').oninput = e => { text = e.target.value; b.querySelector('.picks').innerHTML = rows(); },
@@ -160,13 +160,14 @@
     const bump = (sh, n) => { keep(sh.body); const k = W.music.shiftKey(W.itemKey(it), n); it.key = k === song.key ? '' : k; W.save(); W.app.render(); sh.render(); };
     const move = (sh, n) => { keep(sh.body); const i = at(), j = i + n; if (j < 0 || j >= v.items.length) return; v.items.splice(i, 1); v.items.splice(j, 0, it); W.save(); W.app.render(); sh.render(); };
     U().sheet({ title: titleOf(it),
-      html: () => `${song ? !W.itemKey(it) ? '<p class="hint">No key set. Add one with Edit on the song page.</p>' : `${U().stepper(W.itemKey(it), it.key ? `This service only. Library key is ${song.key}` : 'Same as the library')}${it.key ? '<button class="btn quiet wide" data-do="libkey">Use library key</button>' : ''}` : field('Name', 'title', it.title)}
+      html: () => `${song ? !W.itemKey(it) ? select('Key for this service', 'setkey', '', [['','Not set']].concat(W.music.MAJOR.concat(W.music.MINOR).map(k => [k,k]))) : `${U().stepper(W.itemKey(it), it.key ? (song.key ? `This service only. Library key is ${song.key}` : 'This service only') : 'Same as the library')}${it.key ? `<button class="btn quiet wide" data-do="libkey">${song.key ? 'Use library key' : 'Remove key'}</button>` : ''}` : field('Name', 'title', it.title)}
         ${select('Led by', 'leaderId', it.leaderId || '', [['','No one yet']].concat(W.state.members.map(m => [m.id, m.name])))}
+        ${song && W.usualKey(song.id, it.leaderId) && W.usualKey(song.id, it.leaderId) !== W.itemKey(it) ? `<button class="btn outline wide usual" data-do="usual">Use ${esc(W.usualKey(song.id, it.leaderId))}, ${esc((W.member(it.leaderId) || {}).name || 'their')}'s usual key</button>` : ''}
         <label class="lab">Note for this service<textarea class="field" name="note" rows="2" placeholder="Repeat the refrain, keys only for verse 1">${esc(it.note)}</textarea></label>
         <div class="pair"><button class="btn outline" data-do="earlier" ${at() === 0 ? 'disabled' : ''}>${icon('up')}Move up</button><button class="btn outline" data-do="later" ${at() === v.items.length - 1 ? 'disabled' : ''}>${icon('down')}Move down</button></div>
         ${song ? '<button class="btn outline wide" data-do="open">Open song</button>' : ''}<button class="btn wide" data-x>Done</button><button class="btn quiet danger-text wide" data-do="del">Remove from service</button>`,
-      ready: b => b.querySelectorAll('[name]').forEach(el => el.addEventListener('input', () => { keep(b); W.app.render(); })),
-      on:{ down:(b, sh) => bump(sh, -1), up:(b, sh) => bump(sh, 1), libkey:(b, sh) => { keep(sh.body); it.key = ''; W.save(); W.app.render(); sh.render(); },
+      ready: (b, sh) => b.querySelectorAll('[name]').forEach(el => el.addEventListener('input', () => { keep(b); if (el.name === 'setkey') { it.key = el.value; W.save(); } W.app.render(); if (el.name === 'setkey' || el.name === 'leaderId') sh.render(); })),
+      on:{ hear:b => W.hear(b.dataset.key), usual:(b, sh) => { keep(sh.body); const k = W.usualKey(song.id, it.leaderId); it.key = k === song.key ? '' : k; W.save(); W.app.render(); sh.render(); }, down:(b, sh) => bump(sh, -1), up:(b, sh) => bump(sh, 1), libkey:(b, sh) => { keep(sh.body); it.key = ''; W.save(); W.app.render(); sh.render(); },
         earlier:(b, sh) => move(sh, -1), later:(b, sh) => move(sh, 1),
         open:(b, sh) => { sh.close(); location.hash = 'song-' + song.id; },
         del:(b, sh) => { const i = at(), label = titleOf(it); v.items.splice(i, 1); W.save(); sh.close(); W.app.render(); U().toast(`${label} removed`, () => { v.items.splice(i, 0, it); W.save(); W.app.render(); }); } } });

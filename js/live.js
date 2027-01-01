@@ -23,7 +23,7 @@
         <input type="range" min="0" max="${Math.max(1, v.items.length - 1)}" value="${at}" data-change="seek" aria-label="Move through the service" style="--p:${pct}%">
         <div class="transport">
           <button class="skip prev" data-act="live-go" data-v="-1" ${at === 0 ? 'disabled' : ''} aria-label="Previous">${icon('prev')}</button>
-          ${s && !keyFor(it) ? `<button class="ring" data-act="live-list" aria-label="Song ${esc(W.tag(s, ''))}, order of service"><strong>${esc(W.tag(s, ''))}</strong></button>` : s ? `<button class="kbtn" data-act="live-key" data-v="-1" aria-label="Lower key">−</button><div class="ring" aria-label="Key ${esc(keyFor(it))}"><strong>${esc(keyFor(it))}</strong></div><button class="kbtn" data-act="live-key" data-v="1" aria-label="Raise key">+</button>`
+          ${s && !keyFor(it) ? `<button class="ring" data-act="live-list" aria-label="Song ${esc(W.tag(s, ''))}, order of service"><strong>${esc(W.tag(s, ''))}</strong></button>` : s ? `<button class="kbtn" data-act="live-key" data-v="-1" aria-label="Lower key">−</button><button class="ring" data-act="hear" data-key="${esc(keyFor(it))}" aria-label="Hear the chord of ${esc(keyFor(it))}"><strong>${esc(keyFor(it))}</strong></button><button class="kbtn" data-act="live-key" data-v="1" aria-label="Raise key">+</button>`
             : `<button class="ring" data-act="live-list" aria-label="Order of service">${icon('list')}</button>`}
           ${nx ? `<button class="skip nextb" data-act="live-go" data-v="1" aria-label="Next: ${esc(name(nx))}">${icon('fwd')}</button>` : `<a class="skip nextb" href="#service-${id}" aria-label="Finish service">${icon('x')}</a>`}
         </div>

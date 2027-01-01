@@ -278,3 +278,7 @@ textarea.field{resize:vertical;line-height:1.5}
 .pj-bar button,.pj-jump{min-height:44px;padding:0 14px;border:1px solid #333744;border-radius:10px;background:#17191F;color:#fff;font:14px var(--sans);max-width:100%}
 .pj-help{color:#9295A0;margin-top:8px}
 .projector.idle{cursor:none}.projector.idle .pj-bar{opacity:0;pointer-events:none}
+.stepper .hear{display:block;background:none;border:0;padding:0;color:inherit;margin:0 auto;font:inherit;cursor:pointer}
+button.ring{background:none;color:inherit}
+.usual{margin-top:12px}
+.seg3{flex-wrap:wrap}.seg3 button{white-space:nowrap;flex:0 0 auto}

@@ -27,7 +27,7 @@
         /* group pieces into words so a line never wraps in the middle of a word */
         let words = [], word = '';
         line.forEach(([c, t]) => (t.match(/\S+\s*|\s+/g) || ['']).forEach((bit, i) => {
-          word += `<span class="seg"><b>${i === 0 && c ? esc(W.music.chord(c, song.key, key)) : ''}</b><span>${esc(bit) || '&nbsp;'}</span></span>`;
+          word += `<span class="seg"><b>${i === 0 && c ? esc(W.music.chord(c, song.key || key, key)) : ''}</b><span>${esc(bit) || '&nbsp;'}</span></span>`;
           if (/\s$/.test(bit)) { words.push(word); word = ''; }
         }));
         if (word) words.push(word);
@@ -71,7 +71,7 @@
   const field = (label, name, value, extra) => `<label class="lab">${esc(label)}<input class="field" name="${name}" value="${esc(value)}" ${extra || ''}></label>`;
   const select = (label, name, value, options) => `<label class="lab">${esc(label)}<select class="field" name="${name}">${options.map(([v,t]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   const read = root => Object.fromEntries([...root.querySelectorAll('[name]')].map(i => [i.name, i.value.trim()]));
-  const stepper = (key, note) => `<div class="stepper"><button class="ib" data-do="down" data-act="key-down" aria-label="Lower key by a semitone">−</button><div><strong>${esc(key)}</strong><small>${esc(note)}</small></div><button class="ib" data-do="up" data-act="key-up" aria-label="Raise key by a semitone">+</button></div>`;
+  const stepper = (key, note) => `<div class="stepper"><button class="ib" data-do="down" data-act="key-down" aria-label="Lower key by a semitone">−</button><div><button class="hear" type="button" data-do="hear" data-act="hear" data-key="${esc(key)}" aria-label="Hear the chord of ${esc(key)}"><strong>${esc(key)}</strong></button><small>${esc(note)}</small></div><button class="ib" data-do="up" data-act="key-up" aria-label="Raise key by a semitone">+</button></div>`;
 
   W.ui = { esc, icon, fmtDate, fmtTime, empty, chart, sheet, closeAll, toast, confirm, copy, field, select, read, stepper };
 })(window.W = window.W || {});
