@@ -15,10 +15,12 @@
     const pct = v.items.length > 1 ? at / (v.items.length - 1) * 100 : 100;
     return `<div class="live" style="--live:${W.state.liveSize}">
       <header><a class="ib" href="#service-${id}" aria-label="Leave live mode">${icon('x')}</a><p><b>${esc(v.title)}</b><span>${at + 1} of ${v.items.length}</span></p><button class="ib" data-act="live-list" aria-label="Jump to an item">${icon('list')}</button></header>
-      <div class="stage" id="stage">${s ? '' : `<div class="big" aria-hidden="true">${String(at + 1).padStart(2, '0')}</div>`}<h1>${esc(name(it))}</h1>
+      ${s ? `<button class="followpick" data-act="follow-choose">Follow: ${({ off:'neither', scroll:'auto-scroll', buttons:'big buttons' })[W.follow.mode()]}</button>` : ''}
+      <div class="stage${s && W.follow.mode() !== 'off' ? ' following' : ''}" id="stage">${s ? '' : `<div class="big" aria-hidden="true">${String(at + 1).padStart(2, '0')}</div>`}<h1>${esc(name(it))}</h1>
         ${s ? `<p class="meta">${keyFor(it) ? 'Key ' + esc(keyFor(it)) : 'Song ' + esc(W.tag(s, ''))}${s.tempo ? ` · ${s.tempo} bpm` : ''}${s.meter ? ' · ' + esc(s.meter) : ''}${who ? ` · ${esc(who.name)} leads` : ''}</p>` : who ? `<p class="meta">${esc(who.name)} leads</p>` : ''}
         ${it.note ? `<p class="cue">${esc(it.note)}</p>` : ''}
-        ${s ? U().chart(s, keyFor(it), W.state.chords) : ''}</div>
+        ${s ? W.follow.chart(s, keyFor(it), W.state.chords) : ''}</div>
+      ${s ? W.follow.bar(s, it.id) : ''}
       <div class="console">
         <input type="range" min="0" max="${Math.max(1, v.items.length - 1)}" value="${at}" data-change="seek" aria-label="Move through the service" style="--p:${pct}%">
         <div class="transport">
@@ -32,7 +34,7 @@
           ${s ? `<span><button data-act="live-size" data-v="-0.1" aria-label="Smaller text">A−</button><button data-act="live-size" data-v="0.1" aria-label="Larger text">A+</button></span>` : '<span></span>'}</div>
       </div></div>`;
   }
-  const go = n => { at += n; W.app.render(); const st = document.getElementById('stage'); if (st) { st.scrollTop = 0; st.classList.add(n > 0 ? 'from-r' : 'from-l'); } };
+  const go = n => { W.follow.stop(); at += n; W.app.render(); const st = document.getElementById('stage'); if (st) { st.scrollTop = 0; st.classList.add(n > 0 ? 'from-r' : 'from-l'); } };
   function key(n) {
     const v = W.service(sid), it = v.items[at], s = W.song(it.songId), k = W.music.shiftKey(keyFor(it), n);
     if (W.canEdit()) { it.key = k === s.key ? '' : k; W.save(); U().toast(`Key of ${k} for this service`); } else { local[it.id] = k; U().toast(`Key of ${k} on your screen only`); }
@@ -59,5 +61,6 @@
   document.addEventListener('keydown', e => { if (!/^#live-/.test(location.hash) || document.querySelector('.scrim')) return; const v = W.service(sid); const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (n && v && at + n >= 0 && at + n < v.items.length) go(n); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#live-/.test(location.hash)) awake(true); });
 
-  W.live = { view, startAt: id => from = id, seek: n => go(n - at), go, key, list, awake, restart: () => { sid = ''; }, enter: () => { sid = ''; } };
+  const song = () => { const v = W.service(sid), it = v && v.items[at]; return it && W.song(it.songId); };
+  W.live = { song, view, startAt: id => from = id, seek: n => go(n - at), go, key, list, awake, restart: () => { sid = ''; }, enter: () => { sid = ''; } };
 })(window.W = window.W || {});

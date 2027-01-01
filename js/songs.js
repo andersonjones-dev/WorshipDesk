@@ -35,7 +35,9 @@
       ${s.type === 'book' && !s.key && !s.tempo ? '' : `<dl class="facts"><div><dt>Library key</dt><dd>${esc(s.key || '–')}</dd></div><div><dt>Tempo</dt><dd>${s.tempo ? s.tempo + ' <small>bpm</small>' : '–'}</dd></div><div><dt>Time</dt><dd>${esc(s.meter || '–')}</dd></div><div><dt>Chords</dt><dd>${new Set((s.chart.match(/\[[^\]]+\]/g) || [])).size || '–'}</dd></div></dl>`}</div>
     ${!s.key ? '' : `${U().stepper(key, key === s.key ? 'Transpose to preview. Tap the key to hear it' : `Preview only, library stays in ${s.key}`)}
     <label class="switch"><input type="checkbox" data-change="chords" ${W.state.chords ? 'checked' : ''}><span>Show chords</span></label>`}</div><div class="main-col">
+    ${s.doubt ? `<section class="check"><h2>Please check these words</h2><p>A computer read this song from the book. ${s.doubt.length === 1 ? 'One line' : s.doubt.length + ' lines'} may be wrong:</p><ul>${s.doubt.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${W.canEdit() ? `<button class="btn outline small" data-act="checked" data-id="${id}">Mark as checked</button>` : ''}</section>` : ''}
     <article class="paper">${U().chart(s, key, W.state.chords)}</article>
+    ${W.follow.parts(s).length > 1 ? `<section class="block"><h2>Singing order</h2><p>${W.follow.sequence(s).map(p => esc(p.label)).join(', ')}</p>${W.canEdit() ? `<button class="btn outline small" data-act="order-edit" data-id="${id}">Change the order</button>` : ''}</section>` : ''}
     ${s.refs.length ? `<section class="block"><h2>Scripture</h2><p>${s.refs.map(r => `<span class="ref">${esc(r)}</span>`).join('')}</p></section>` : ''}
     ${s.notes ? `<section class="block"><h2>Notes</h2><p class="pre">${esc(s.notes)}</p></section>` : ''}
     </div></div>
@@ -77,7 +79,10 @@
       let song = old;
       if (old) {
         /* A new library key usually means the chart was rewritten; keep service overrides as chosen. */
+        const count = W.follow.parts(old).length;
         Object.assign(old, v); delete viewKey[old.id];
+        if (W.follow.parts(old).length !== count) { delete old.order; delete old.chorus; }
+        if (old.doubt) { old.doubt = old.doubt.filter(l => old.chart.includes(l)); if (!old.doubt.length) delete old.doubt; }
       } else W.state.songs.push(song = Object.assign({ id:W.uid() }, v));
       W.save(); sh.close(); U().toast(old ? 'Song saved' : 'Song added to the library');
       if (old) W.app.render(); else location.hash = 'song-' + song.id;

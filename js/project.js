@@ -20,7 +20,8 @@
     const ref = x => x ? id(x) : '', key = x => W.music.MAJOR.concat(W.music.MINOR).includes(x) ? x : '';
     const songs = d.songs.map(s => ({ id:id(s.id), type:['hymn','contemporary','book'].includes(s.type) ? s.type : 'contemporary', number:Number(s.number) || undefined,
       title:str(s.title), artist:str(s.artist), composer:str(s.composer), key:key(s.key), tempo:Number(s.tempo) || 0, meter:str(s.meter),
-      refs:[].concat(s.refs || []).map(str), notes:str(s.notes), chart:str(s.chart) }));
+      refs:[].concat(s.refs || []).map(str), notes:str(s.notes), chart:str(s.chart),
+      ...(Array.isArray(s.order) ? { order:s.order.slice(0, 100).filter(Number.isInteger) } : {}), ...(Number.isInteger(s.chorus) ? { chorus:s.chorus } : {}), ...(Array.isArray(s.doubt) ? { doubt:s.doubt.slice(0, 100).map(str) } : {}) }));
     const v = d.service;
     const service = { id:id(v.id), title:str(v.title), date:/^\d{4}-\d\d-\d\d$/.test(v.date) ? v.date : '', time:/^\d\d:\d\d$/.test(v.time) ? v.time : '', notes:str(v.notes),
       items:v.items.map(i => i.type === 'song' ? { id:id(i.id), type:'song', songId:id(i.songId), key:key(i.key), leaderId:ref(i.leaderId), note:str(i.note) }
@@ -47,10 +48,10 @@
   function slidesFor(v) {
     const out = [{ song:-1, name:'Blank', lines:[] }]; let n = 0;
     v.items.filter(i => i.type === 'song' && W.song(i.songId)).forEach(it => {
-      const s = W.song(it.songId), k = n++; let part = 0;
-      W.music.parse(s.chart).forEach(sec => {
+      const s = W.song(it.songId), k = n++;
+      W.follow.sequence(s).forEach(p0 => { const sec = W.music.parse(p0.raw)[0];
         const L = sec.lines.map(l => l.map(x => x[1]).join('').replace(/\s+/g, ' ').trim()).filter(Boolean); if (!L.length) return;
-        const name = sec.name || 'Part ' + (++part), parts = Math.ceil(L.length / 4), size = Math.ceil(L.length / parts);
+        const name = p0.label, parts = Math.ceil(L.length / 4), size = Math.ceil(L.length / parts);
         for (let p = 0; p < parts; p++) out.push({ song:k, title:s.title, name:name + (parts > 1 ? ` ${p + 1}/${parts}` : ''), lines:L.slice(p * size, (p + 1) * size) });
       });
       out.push({ song:-1, name:'Blank', lines:[] });
