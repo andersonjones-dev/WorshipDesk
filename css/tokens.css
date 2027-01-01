@@ -1,3 +1,5 @@
+@font-face{font-family:KannadaUI;src:url(../fonts/noto-sans-kannada-kannada-400-normal.woff2) format("woff2");font-weight:100 400;font-display:swap;unicode-range:U+0964-0965,U+0C80-0CFF,U+200C-200D}
+@font-face{font-family:KannadaUI;src:url(../fonts/noto-sans-kannada-kannada-600-normal.woff2) format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0964-0965,U+0C80-0CFF,U+200C-200D}
 @font-face{font-family:Geist;src:url(../fonts/geist-sans-latin-100-normal.woff2) format("woff2");font-weight:100;font-display:swap}
 @font-face{font-family:Geist;src:url(../fonts/geist-sans-latin-200-normal.woff2) format("woff2");font-weight:200;font-display:swap}
 @font-face{font-family:Geist;src:url(../fonts/geist-sans-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
@@ -9,7 +11,7 @@
   --black:#08090D;--navy:#0B1020;--char:#17191F;--white:#F5F5F7;--grey:#9295A0;--violet:#713BFF;--blue:#286BFF;--amber:#FFBD50;
   --bg:#08090D;--rail:rgba(23,25,31,.82);--surface:rgba(255,255,255,.055);--solid:#17191F;--ink:#F5F5F7;--mute:#9295A0;--line:rgba(255,255,255,.11);
   --accent:var(--violet);--accent-ink:#B49BFF;--danger:#FF8A80;--shade:rgba(3,4,8,.68);
-  --sans:Geist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--r-s:10px;--r-m:16px;--r-l:26px;--ease:cubic-bezier(.2,.8,.2,1);
+  --sans:KannadaUI,Geist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--r-s:10px;--r-m:16px;--r-l:26px;--ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:dark;
 }
 :root[data-mode="light"]{--bg:#F5F5F7;--rail:rgba(255,255,255,.86);--surface:rgba(10,12,24,.045);--solid:#FFFFFF;--ink:#0B1020;--mute:#5F626E;--line:rgba(11,16,32,.12);--accent-ink:#5423D6;--danger:#B3261E;--shade:rgba(11,16,32,.42);color-scheme:light}

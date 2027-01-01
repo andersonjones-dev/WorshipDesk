@@ -6,23 +6,23 @@
 
   function results() {
     const { esc } = U(), t = q.text.toLowerCase();
-    const list = W.state.songs.filter(s => (q.type === 'all' || s.type === q.type) && (!t || [s.title, s.artist, s.composer].join(' ').toLowerCase().includes(t)))
-      .sort((a,b) => a.title.localeCompare(b.title));
+    const list = W.state.songs.filter(s => (q.type === 'all' || s.type === q.type) && W.matches(s, t))
+      .sort((a,b) => q.type === 'book' ? a.number - b.number : a.title.localeCompare(b.title));
     if (!list.length) return U().empty(W.state.songs.length ? 'No songs match' : 'Your library is empty',
       W.state.songs.length ? 'Try another title, artist or composer, or change the filter.' : 'Add the first hymn or worship song your team sings.',
       W.canEdit() ? `<button class="btn" data-act="song-new" data-title="${esc(q.text)}">Add a song</button>` : '');
     let letter = '';
     return `<p class="count">${list.length} song${list.length > 1 ? 's' : ''}</p><ul class="index">` + list.map(s => {
-      const l = s.title[0].toUpperCase(), head = l !== letter ? `<li class="letter" aria-hidden="true">${esc(letter = l)}</li>` : '';
+      const l = s.title[0].toUpperCase(), head = q.type !== 'book' && l !== letter ? `<li class="letter" aria-hidden="true">${esc(letter = l)}</li>` : '';
       return head + `<li class="row"><a href="#song-${s.id}"><span class="t">${esc(s.title)}</span><span class="s">${esc(s.artist || 'Unknown artist')}${s.composer ? ', ' + esc(s.composer) : ''}</span></a>
-        <span class="keytag ${s.type}" title="Key">${esc(s.key)}</span>${W.canEdit() ? `<button class="ib" data-act="to-service" data-id="${s.id}" aria-label="Add ${esc(s.title)} to a service">${U().icon('plus')}</button>` : ''}</li>`;
+        <span class="keytag ${s.type}" title="${s.key ? 'Key' : 'Song number'}">${esc(W.tag(s, s.key))}</span>${W.canEdit() ? `<button class="ib" data-act="to-service" data-id="${s.id}" aria-label="Add ${esc(s.title)} to a service">${U().icon('plus')}</button>` : ''}</li>`;
     }).join('') + '</ul>';
   }
 
   function library() {
     return `<header class="top"><h1>Songs</h1>${W.canEdit() ? `<button class="btn small" data-act="song-new">${U().icon('plus')}New song</button>` : ''}</header>
-    <div class="search">${U().icon('search')}<input id="q" type="search" placeholder="Title, artist or composer" aria-label="Search songs" autocomplete="off" value="${U().esc(q.text)}"></div>
-    <div class="seg3" role="group" aria-label="Filter">${[['all','All'],['hymn','Hymns'],['contemporary','Contemporary']].map(([v,t]) => `<button data-act="filter" data-v="${v}" aria-pressed="${q.type === v}">${t}</button>`).join('')}</div>
+    <div class="search">${U().icon('search')}<input id="q" type="search" placeholder="Title, number or artist" aria-label="Search songs" autocomplete="off" value="${U().esc(q.text)}"></div>
+    <div class="seg3" role="group" aria-label="Filter">${[['all','All'],['hymn','Hymns'],['contemporary','Contemporary'],['book','Song book']].map(([v,t]) => `<button data-act="filter" data-v="${v}" aria-pressed="${q.type === v}">${t}</button>`).join('')}</div>
     <div id="results">${results()}</div>`;
   }
 
@@ -31,10 +31,10 @@
     if (!s) return U().empty('Song not found', 'It may have been deleted.', '<a class="btn" href="#songs">Back to songs</a>');
     const key = viewKey[id] || s.key;
     return `<header class="bar"><a class="ib" href="#songs" aria-label="Back to songs">${icon('back')}</a><span></span>${W.canEdit() ? `<button class="btn quiet small" data-act="song-edit" data-id="${id}">Edit</button>` : ''}</header>
-    <div class="split"><div class="side"><div class="hero"><p class="label">${s.type === 'hymn' ? 'Hymn' : 'Contemporary'}</p><h1>${esc(s.title)}</h1><p class="by">${esc(s.artist || 'Unknown artist')}${s.composer ? `<br><span>Music: ${esc(s.composer)}</span>` : ''}</p>
-      <dl class="facts"><div><dt>Library key</dt><dd>${esc(s.key)}</dd></div><div><dt>Tempo</dt><dd>${s.tempo ? s.tempo + ' <small>bpm</small>' : '–'}</dd></div><div><dt>Time</dt><dd>${esc(s.meter || '–')}</dd></div><div><dt>Chords</dt><dd>${new Set((s.chart.match(/\[[^\]]+\]/g) || [])).size || '–'}</dd></div></dl></div>
-    ${U().stepper(key, key === s.key ? 'Transpose to preview' : `Preview only, library stays in ${s.key}`)}
-    <label class="switch"><input type="checkbox" data-change="chords" ${W.state.chords ? 'checked' : ''}><span>Show chords</span></label></div><div class="main-col">
+    <div class="split"><div class="side"><div class="hero"><p class="label">${s.type === 'hymn' ? 'Hymn' : s.type === 'book' ? `Song ${s.number}` : 'Contemporary'}</p><h1>${esc(s.title)}</h1><p class="by">${esc(s.artist || 'Unknown artist')}${s.composer ? `<br><span>Music: ${esc(s.composer)}</span>` : ''}</p>
+      ${s.type === 'book' && !s.key && !s.tempo ? '' : `<dl class="facts"><div><dt>Library key</dt><dd>${esc(s.key || '–')}</dd></div><div><dt>Tempo</dt><dd>${s.tempo ? s.tempo + ' <small>bpm</small>' : '–'}</dd></div><div><dt>Time</dt><dd>${esc(s.meter || '–')}</dd></div><div><dt>Chords</dt><dd>${new Set((s.chart.match(/\[[^\]]+\]/g) || [])).size || '–'}</dd></div></dl>`}</div>
+    ${!s.key ? '' : `${U().stepper(key, key === s.key ? 'Transpose to preview' : `Preview only, library stays in ${s.key}`)}
+    <label class="switch"><input type="checkbox" data-change="chords" ${W.state.chords ? 'checked' : ''}><span>Show chords</span></label>`}</div><div class="main-col">
     <article class="paper">${U().chart(s, key, W.state.chords)}</article>
     ${s.refs.length ? `<section class="block"><h2>Scripture</h2><p>${s.refs.map(r => `<span class="ref">${esc(r)}</span>`).join('')}</p></section>` : ''}
     ${s.notes ? `<section class="block"><h2>Notes</h2><p class="pre">${esc(s.notes)}</p></section>` : ''}
@@ -60,8 +60,8 @@
     const d = old ? Object.assign({}, old, { refs: old.refs.join(', ') }) : { title:presetTitle || '', artist:'', composer:'', type:'hymn', key:'G', tempo:'', meter:'4/4', refs:'', notes:'', chart:'' };
     const sh = U().sheet({ title: old ? 'Edit song' : 'New song',
       html: () => `<form>${field('Title', 'title', d.title, 'required autocomplete="off"')}${field('Artist or author', 'artist', d.artist)}${field('Composer or tune', 'composer', d.composer)}
-        ${select('Kind', 'type', d.type, [['hymn','Traditional hymn'],['contemporary','Contemporary worship']])}
-        <div class="trio">${select('Key', 'key', d.key, W.music.MAJOR.concat(W.music.MINOR).map(k => [k,k]))}${field('Tempo (bpm)', 'tempo', d.tempo, 'type="number" inputmode="numeric" min="30" max="260"')}${field('Time', 'meter', d.meter)}</div>
+        ${select('Kind', 'type', d.type, [['hymn','Traditional hymn'],['contemporary','Contemporary worship']].concat(d.type === 'book' ? [['book','Song book']] : []))}
+        <div class="trio">${select('Key', 'key', d.key, [['','Not set']].concat(W.music.MAJOR.concat(W.music.MINOR).map(k => [k,k])))}${field('Tempo (bpm)', 'tempo', d.tempo, 'type="number" inputmode="numeric" min="30" max="260"')}${field('Time', 'meter', d.meter)}</div>
         ${field('Scripture references', 'refs', d.refs, 'placeholder="Psalm 23, John 3:16"')}
         <label class="lab">Lyrics and chords<textarea class="field mono" name="chart" rows="10" placeholder="# Verse 1&#10;[G]Lyrics with [C]chords in brackets">${esc(d.chart)}</textarea></label>
         <p class="hint">Start a section with #. Put each chord in [brackets] just before its syllable.</p>

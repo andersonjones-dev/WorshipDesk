@@ -262,3 +262,10 @@ textarea.field{resize:vertical;line-height:1.5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:359px){.app{--railw:56px}.view{padding-left:14px;padding-right:14px}.pair .btn{padding:0 10px;gap:6px;font-size:14px}.facts dd{font-size:24px}.facts div+div{padding-left:7px}.digits b{font-size:72px}.digits i{font-size:56px}.transport{gap:22px}.console .transport{gap:8px}.top h1{font-size:38px}}
 @media (min-width:940px){.app[data-art="dawn"] .ambient{background-image:linear-gradient(90deg,transparent 34%,rgba(8,9,13,.84) 56%),linear-gradient(180deg,transparent 26%,rgba(8,9,13,.72) 46%,var(--bg) 66%),url(../art/dawn.jpg);background-position:left top,left top,left top;background-size:100% 100%,100% 100%,58% 700px}}
+
+/* Kannada needs room for marks above and below the line. */
+.chart{font-family:var(--sans)}
+.chart p{line-height:1.75}
+.hero h1,.stage h1,.now h2{line-height:1.3;letter-spacing:0;padding-top:.04em}
+.row .t,.item .t{line-height:1.45}
+.hero p.by:last-child{margin-bottom:24px}

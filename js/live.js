@@ -16,18 +16,18 @@
     return `<div class="live" style="--live:${W.state.liveSize}">
       <header><a class="ib" href="#service-${id}" aria-label="Leave live mode">${icon('x')}</a><p><b>${esc(v.title)}</b><span>${at + 1} of ${v.items.length}</span></p><button class="ib" data-act="live-list" aria-label="Jump to an item">${icon('list')}</button></header>
       <div class="stage" id="stage">${s ? '' : `<div class="big" aria-hidden="true">${String(at + 1).padStart(2, '0')}</div>`}<h1>${esc(name(it))}</h1>
-        ${s ? `<p class="meta">Key ${esc(keyFor(it))}${s.tempo ? ` · ${s.tempo} bpm` : ''}${s.meter ? ' · ' + esc(s.meter) : ''}${who ? ` · ${esc(who.name)} leads` : ''}</p>` : who ? `<p class="meta">${esc(who.name)} leads</p>` : ''}
+        ${s ? `<p class="meta">${keyFor(it) ? 'Key ' + esc(keyFor(it)) : 'Song ' + esc(W.tag(s, ''))}${s.tempo ? ` · ${s.tempo} bpm` : ''}${s.meter ? ' · ' + esc(s.meter) : ''}${who ? ` · ${esc(who.name)} leads` : ''}</p>` : who ? `<p class="meta">${esc(who.name)} leads</p>` : ''}
         ${it.note ? `<p class="cue">${esc(it.note)}</p>` : ''}
         ${s ? U().chart(s, keyFor(it), W.state.chords) : ''}</div>
       <div class="console">
         <input type="range" min="0" max="${Math.max(1, v.items.length - 1)}" value="${at}" data-change="seek" aria-label="Move through the service" style="--p:${pct}%">
         <div class="transport">
           <button class="skip prev" data-act="live-go" data-v="-1" ${at === 0 ? 'disabled' : ''} aria-label="Previous">${icon('prev')}</button>
-          ${s ? `<button class="kbtn" data-act="live-key" data-v="-1" aria-label="Lower key">−</button><div class="ring" aria-label="Key ${esc(keyFor(it))}"><strong>${esc(keyFor(it))}</strong></div><button class="kbtn" data-act="live-key" data-v="1" aria-label="Raise key">+</button>`
+          ${s && !keyFor(it) ? `<button class="ring" data-act="live-list" aria-label="Song ${esc(W.tag(s, ''))}, order of service"><strong>${esc(W.tag(s, ''))}</strong></button>` : s ? `<button class="kbtn" data-act="live-key" data-v="-1" aria-label="Lower key">−</button><div class="ring" aria-label="Key ${esc(keyFor(it))}"><strong>${esc(keyFor(it))}</strong></div><button class="kbtn" data-act="live-key" data-v="1" aria-label="Raise key">+</button>`
             : `<button class="ring" data-act="live-list" aria-label="Order of service">${icon('list')}</button>`}
           ${nx ? `<button class="skip nextb" data-act="live-go" data-v="1" aria-label="Next: ${esc(name(nx))}">${icon('fwd')}</button>` : `<a class="skip nextb" href="#service-${id}" aria-label="Finish service">${icon('x')}</a>`}
         </div>
-        <div class="under">${s ? `<button data-act="live-chords" aria-pressed="${W.state.chords}">Chords</button>` : '<span></span>'}
+        <div class="under">${s && keyFor(it) ? `<button data-act="live-chords" aria-pressed="${W.state.chords}">Chords</button>` : '<span></span>'}
           <span class="upnext">${nx ? 'Next: ' + esc(name(nx)) : 'Last item'}</span>
           ${s ? `<span><button data-act="live-size" data-v="-0.1" aria-label="Smaller text">A−</button><button data-act="live-size" data-v="0.1" aria-label="Larger text">A+</button></span>` : '<span></span>'}</div>
       </div></div>`;
@@ -40,7 +40,7 @@
   }
   function list() {
     const v = W.service(sid), { esc } = U();
-    U().sheet({ title:'Order of service', html: () => `<ul class="picks">${v.items.map((i, n) => `<li><button data-do="pick" data-n="${n}" class="${n === at ? 'current' : ''}"><span><b>${esc(name(i))}</b>${i.type === 'song' ? `<small>Key of ${esc(keyFor(i))}</small>` : ''}</span></button></li>`).join('')}</ul>`,
+    U().sheet({ title:'Order of service', html: () => `<ul class="picks">${v.items.map((i, n) => `<li><button data-do="pick" data-n="${n}" class="${n === at ? 'current' : ''}"><span><b>${esc(name(i))}</b>${i.type === 'song' ? `<small>${keyFor(i) ? 'Key of ' + esc(keyFor(i)) : 'Song ' + esc(W.tag(W.song(i.songId), ''))}</small>` : ''}</span></button></li>`).join('')}</ul>`,
       on:{ pick:(b, s) => { s.close(); at = Number(b.dataset.n); W.app.render(); } } });
   }
   async function awake(on) {

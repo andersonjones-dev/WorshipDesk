@@ -19,6 +19,7 @@
 
   function chart(song, key, chords) {
     const secs = W.music.parse(song.chart);
+    chords = chords && /\[[^\]]+\]/.test(song.chart); /* no chord row for lyrics-only songs */
     if (!secs.length) return empty('No lyrics yet', 'Edit the song to add lyrics and chords.');
     return `<div class="chart${chords ? '' : ' nochords'}">` + secs.map(s =>
       `<section>${s.name ? `<h4>${esc(s.name)}</h4>` : ''}` + s.lines.map(line => {

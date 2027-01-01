@@ -42,7 +42,7 @@
     return `<div class="rule">${k === 0 ? 'Up first' : 'In the set'}</div>
       <div class="now"><h2><a href="#song-${s.id}">${esc(s.title)}</a></h2><p>${esc(who ? who.name + ' leads' : s.artist)}</p></div>
       <input type="range" min="0" max="${Math.max(1, list.length - 1)}" value="${k}" data-input="pick" aria-label="Choose a song in the set" style="--p:${list.length > 1 ? k / (list.length - 1) * 100 : 0}%" ${list.length < 2 ? 'disabled' : ''}>
-      <div class="marks"><span>${k + 1} of ${list.length}</span><span>Key ${esc(W.itemKey(it))}${s.tempo ? ` · ${s.tempo} bpm` : ''}</span></div>
+      <div class="marks"><span>${k + 1} of ${list.length}</span><span>${W.itemKey(it) ? 'Key ' + esc(W.itemKey(it)) : 'Song ' + esc(W.tag(s, ''))}${s.tempo ? ` · ${s.tempo} bpm` : ''}</span></div>
       <div class="transport"><button class="skip" data-act="pick" data-v="-1" aria-label="Previous song" ${k === 0 ? 'disabled' : ''}>${icon('prev')}</button>
         <a class="ring" href="#live-${v.id}" data-from="${it.id}" aria-label="Lead live from ${esc(s.title)}">${icon('play')}</a>
         <button class="skip" data-act="pick" data-v="1" aria-label="Next song" ${k === list.length - 1 ? 'disabled' : ''}>${icon('fwd')}</button></div>`;
@@ -72,7 +72,7 @@
       <section class="clock"><div id="clock">${countdown(v)}</div><p class="when">${fmtDate(v.date, true)}${v.time ? ' at ' + fmtTime(v.time) : ''}</p></section>
       <section id="now">${nowBlock(v)}</section></div>
       <div class="main-col"><section class="session"><header><div><h3>${esc(v.title)}</h3><p>${songCount(v)} songs, ${v.items.length - songCount(v)} moments</p></div><a class="link" href="#service-${v.id}">${W.canEdit() ? 'Plan service' : 'View service'}${icon('next')}</a></header>
-      <ol class="flow">${songsOf(v).map(i => { const s = W.song(i.songId); return `<li><a href="#song-${s.id}"><em>${String(++n).padStart(2, '0')}</em><span><b>${esc(s.title)}</b><small>${esc((W.member(i.leaderId) || {}).name || s.artist)}</small></span><span class="k">${esc(W.itemKey(i))}</span></a></li>`; }).join('')}</ol>
+      <ol class="flow">${songsOf(v).map(i => { const s = W.song(i.songId); return `<li><a href="#song-${s.id}"><em>${String(++n).padStart(2, '0')}</em><span><b>${esc(s.title)}</b><small>${esc((W.member(i.leaderId) || {}).name || s.artist)}</small></span><span class="k">${esc(W.tag(s, W.itemKey(i)))}</span></a></li>`; }).join('')}</ol>
       ${yourPart(v)}</section>${create}${more}</div></div>`;
   }
 
@@ -85,7 +85,7 @@
       const s = W.song(i.songId) || {};
       return `<li class="item song" data-id="${i.id}">${edit ? `<button class="ib grip" aria-label="Drag to reorder ${esc(s.title)}">${icon('grip')}</button>` : ''}
         <button class="main" data-act="${edit ? 'item' : 'open-song'}" data-id="${edit ? i.id : i.songId}"><span class="slip">${++n}</span><span><span class="t">${esc(s.title)}</span><span class="s">${esc([who && who.name, i.note].filter(Boolean).join('. ') || s.artist)}</span></span></button>
-        <span class="keytag ${i.key && i.key !== s.key ? 'changed' : ''}">${esc(W.itemKey(i))}</span></li>`;
+        <span class="keytag ${i.key && i.key !== s.key ? 'changed' : ''}">${esc(W.tag(s, W.itemKey(i)))}</span></li>`;
     }).join('');
     return `${v.items.length ? `<ol class="order" id="order">${list}</ol>` : U().empty('An empty service', edit ? 'Add songs and sections, then drag them into order.' : 'Nothing has been added yet.')}
       ${edit ? `<div class="pair"><button class="btn" data-act="add-song">${icon('plus')}Song</button><button class="btn outline" data-act="add-section">${icon('plus')}Section</button></div>` : ''}`;
@@ -136,10 +136,10 @@
 
   function addSong(v) {
     const { esc, icon } = U(); let text = '', added = 0;
-    const rows = () => { const t = text.toLowerCase(); const l = W.state.songs.filter(s => [s.title, s.artist, s.composer].join(' ').toLowerCase().includes(t)).sort((a,b) => a.title.localeCompare(b.title));
-      return l.length ? l.map(s => { const n = v.items.filter(i => i.songId === s.id).length; return `<li><button data-do="pick" data-id="${s.id}"><span><b>${esc(s.title)}</b><small>${esc(s.artist)}, key ${esc(s.key)}${n ? '. In this service' : ''}</small></span>${icon('plus')}</button></li>`; }).join('') : '<li class="hint">No songs match. Add new songs from the Songs tab.</li>'; };
+    const rows = () => { const t = text.toLowerCase(); const l = W.state.songs.filter(s => W.matches(s, t)).sort((a,b) => a.title.localeCompare(b.title));
+      return l.length ? l.map(s => { const n = v.items.filter(i => i.songId === s.id).length; return `<li><button data-do="pick" data-id="${s.id}"><span><b>${esc(s.title)}</b><small>${esc(s.artist)}, ${s.key ? 'key ' + esc(s.key) : 'song ' + esc(W.tag(s, ''))}${n ? '. In this service' : ''}</small></span>${icon('plus')}</button></li>`; }).join('') : '<li class="hint">No songs match. Add new songs from the Songs tab.</li>'; };
     const sh = U().sheet({ title:'Add songs',
-      html: () => `<div class="search">${icon('search')}<input type="search" placeholder="Title, artist or composer" aria-label="Search songs" value="${esc(text)}"></div><ul class="picks">${rows()}</ul><button class="btn wide sticky" data-x>Done</button>`,
+      html: () => `<div class="search">${icon('search')}<input type="search" placeholder="Title, number or artist" aria-label="Search songs" value="${esc(text)}"></div><ul class="picks">${rows()}</ul><button class="btn wide sticky" data-x>Done</button>`,
       ready: b => b.querySelector('input').oninput = e => { text = e.target.value; b.querySelector('.picks').innerHTML = rows(); },
       on:{ pick:b => { v.items.push({ id:W.uid(), type:'song', songId:b.dataset.id, key:'', leaderId:'', note:'' }); W.save(); added++; W.app.render(); sh.render(); U().toast(`${W.song(b.dataset.id).title} added`); } } });
   }
@@ -159,7 +159,7 @@
     const bump = (sh, n) => { keep(sh.body); const k = W.music.shiftKey(W.itemKey(it), n); it.key = k === song.key ? '' : k; W.save(); W.app.render(); sh.render(); };
     const move = (sh, n) => { keep(sh.body); const i = at(), j = i + n; if (j < 0 || j >= v.items.length) return; v.items.splice(i, 1); v.items.splice(j, 0, it); W.save(); W.app.render(); sh.render(); };
     U().sheet({ title: titleOf(it),
-      html: () => `${song ? `${U().stepper(W.itemKey(it), it.key ? `This service only. Library key is ${song.key}` : 'Same as the library')}${it.key ? '<button class="btn quiet wide" data-do="libkey">Use library key</button>' : ''}` : field('Name', 'title', it.title)}
+      html: () => `${song ? !W.itemKey(it) ? '<p class="hint">No key set. Add one with Edit on the song page.</p>' : `${U().stepper(W.itemKey(it), it.key ? `This service only. Library key is ${song.key}` : 'Same as the library')}${it.key ? '<button class="btn quiet wide" data-do="libkey">Use library key</button>' : ''}` : field('Name', 'title', it.title)}
         ${select('Led by', 'leaderId', it.leaderId || '', [['','No one yet']].concat(W.state.members.map(m => [m.id, m.name])))}
         <label class="lab">Note for this service<textarea class="field" name="note" rows="2" placeholder="Repeat the refrain, keys only for verse 1">${esc(it.note)}</textarea></label>
         <div class="pair"><button class="btn outline" data-do="earlier" ${at() === 0 ? 'disabled' : ''}>${icon('up')}Move up</button><button class="btn outline" data-do="later" ${at() === v.items.length - 1 ? 'disabled' : ''}>${icon('down')}Move down</button></div>
