@@ -8,7 +8,7 @@
       <button class="main" data-act="member" data-id="${m.id}" ${edit ? '' : 'disabled'}><span class="t">${esc(m.name)}${m.id === W.state.me ? ' <em>you</em>' : ''}</span><span class="s">${esc(m.roles.join(', ') || 'No usual role')}${m.leader ? '. Can plan services' : ''}</span></button></li>`).join('')}</ul>`
       : U().empty('No one on the team yet', 'Add the people who serve with you.')}
     <section class="block"><h2>See what your team sees</h2>${U().select('Viewing as', 'me', W.state.me, W.state.members.map(m => [m.id, m.name + (m.leader ? ' (planner)' : ' (member)')])).replace('name="me"', 'name="me" data-change="me"')}
-    <p class="hint">Planners can change everything. Members can read services, songs and charts. In this preview the team is saved on this device only; sharing between phones comes with sign-in.</p></section>`;
+    <p class="hint">Planners can change everything. Members can read services, songs and charts. The team list is saved on this device and in your cloud backup; it is not shared live between phones.</p></section>`;
   }
   function member(id) {
     const old = id && W.member(id), { field, esc } = U();
@@ -34,13 +34,14 @@
     const sh = U().sheet({ title:'Settings',
       html: () => `<h3 class="h">Appearance</h3><div class="seg3">${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([v,t]) => `<button data-do="theme" data-v="${v}" aria-pressed="${W.state.theme === v}">${t}</button>`).join('')}</div>
         <h3 class="h">Phone navigation</h3><div class="seg3">${[['rail','Side rail'],['bottom','Bottom bar']].map(([v,t]) => `<button data-do="nav" data-v="${v}" aria-pressed="${W.state.nav === v}">${t}</button>`).join('')}</div>
-        <h3 class="h">Your data</h3><p class="hint">Saved in this browser. Keep a backup until cloud sync is added.</p><button class="btn outline wide" data-do="backup">Copy a backup</button><button class="btn outline wide" data-do="restore">Restore from a backup</button><button class="btn quiet danger-text wide" data-do="reset">Reset to sample content</button>
+        <h3 class="h">Cloud backup</h3>${W.cloud.panel()}<h3 class="h">Your data</h3><button class="btn outline wide" data-do="backup">Copy a backup</button><button class="btn outline wide" data-do="restore">Restore from a backup</button><button class="btn quiet danger-text wide" data-do="reset">Reset to sample content</button>
         <button class="abt-link" data-about-open>© 2026 Anderson Jones · About</button>`,
-      on:{ nav:b => { W.state.nav = b.dataset.v; W.save(); W.app.render(); sh.render(); }, theme:b => { W.state.theme = b.dataset.v; W.save(); W.app.theme(); sh.render(); },
+      on:{ ...W.cloud.on, nav:b => { W.state.nav = b.dataset.v; W.save(); W.app.render(); sh.render(); }, theme:b => { W.state.theme = b.dataset.v; W.save(); W.app.theme(); sh.render(); },
         backup:() => U().copy(JSON.stringify(W.state), 'Backup copied. Paste it somewhere safe.'),
         restore:() => U().sheet({ title:'Restore a backup', html: () => `<label class="lab">Paste the backup<textarea class="field mono" rows="7"></textarea></label><p class="error" role="alert"></p><button class="btn wide" data-do="go">Replace my data</button>`,
-          on:{ go:(b, s) => { try { W.restore(s.body.querySelector('textarea').value); U().closeAll(); W.app.theme(); location.hash = 'services'; W.app.render(); U().toast('Backup restored'); } catch (e) { s.body.querySelector('.error').textContent = 'That is not a complete WorshipDesk backup. Copy all of it and paste again.'; } } } }),
-        reset:() => U().confirm('Reset everything?', 'Your songs, services and team will be replaced with the sample content.', 'Reset', () => { W.reset(); U().closeAll(); W.app.theme(); location.hash = 'services'; W.app.render(); U().toast('Sample content restored'); }) } });
+          on:{ go:(b, s) => { try { W.cloud.unlink(); W.restore(s.body.querySelector('textarea').value); U().closeAll(); W.app.theme(); location.hash = 'services'; W.app.render(); U().toast('Backup restored'); } catch (e) { s.body.querySelector('.error').textContent = 'That is not a complete WorshipDesk backup. Copy all of it and paste again.'; } } } }),
+        reset:() => U().confirm('Reset everything?', 'Your songs, services and team will be replaced with the sample content.', 'Reset', () => { W.cloud.unlink(); W.reset(); U().closeAll(); W.app.theme(); location.hash = 'services'; W.app.render(); U().toast('Sample content restored'); }) } });
+    W.cloud.watch(() => sh.render());
   }
   W.team = { view, member, settings };
 })(window.W = window.W || {});

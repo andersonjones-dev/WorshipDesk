@@ -10,7 +10,7 @@
   function addBook() { const had = new Set(W.state.book || []);
     W.BOOK.forEach(s => { if (!had.has(s.id) && !W.state.songs.some(x => x.id === s.id)) W.state.songs.push(JSON.parse(JSON.stringify(s))); had.add(s.id); });
     W.state.book = [...had]; }
-  W.save = () => { try { localStorage.setItem(KEY, JSON.stringify(W.state)); ok = true; } catch (e) { ok = false; W.ui && W.ui.toast('This browser is not saving changes. Copy a backup from Settings.'); } memory = W.state; return ok; };
+  W.save = () => { try { localStorage.setItem(KEY, JSON.stringify(W.state)); ok = true; } catch (e) { ok = false; W.ui && W.ui.toast('This browser is not saving changes. Copy a backup from Settings.'); } memory = W.state; W.cloud && W.cloud.changed(); return ok; };
   addBook();
   W.uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   W.song = id => W.state.songs.find(s => s.id === id);

@@ -7,7 +7,7 @@ Song library, service planner and live worship mode for worship teams. No build 
 - js/: screens; js/store.js is the place to add sync later
 - sw.js: offline cache; bump VERSION on every release
 
-Current limit: data is saved on one device only. Contemporary songs and team names are made-up samples.
+Cloud backup: Settings → Sign in to back up (emailed code). It uses tables in the "Let's Go" Supabase project (see supabase/setup.sql) and is a backup, not live sync between phones. Contemporary songs and team names are made-up samples.
 
 - js/book.js: songs 1 to 10 of the DJNC New Book (trial, lyrics only). The songs and lyrics remain the property of their writers and copyright holders.
 
