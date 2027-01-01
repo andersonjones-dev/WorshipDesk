@@ -109,6 +109,7 @@
     return `<header class="bar"><a class="ib" href="#services" aria-label="Back to services">${icon('back')}</a><span></span>${W.canEdit() ? `<button class="ib" data-act="service-edit" aria-label="Edit, duplicate or delete service">${icon('more')}</button>` : ''}</header>
     <div class="split"><div class="side"><div class="hero">${dateBlock(v)}<h1>${esc(v.title)}</h1></div>
     <div class="pair"><button class="btn outline" data-act="preview">${icon('eye')}Preview</button><a class="btn gold" href="#live-${id}">${icon('play')}Lead live</a></div>
+    <div class="pair"><a class="btn outline" href="#project-${id}">${icon('screen')}Project</a><button class="btn outline" data-act="send">${icon('next')}To laptop</button></div>
     ${W.canEdit() ? '' : yourPart(v)}</div><div class="main-col">
     <div class="seg3" role="tablist">${[['order','Order'],['team','Team'],['notes','Notes']].map(([k,t]) => `<button role="tab" data-act="stab" data-v="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
     ${tab === 'order' ? orderTab(v) : tab === 'team' ? teamTab(v) : notesTab(v)}</div></div>`;

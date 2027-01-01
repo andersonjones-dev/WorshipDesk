@@ -10,3 +10,5 @@ Song library, service planner and live worship mode for worship teams. No build 
 Current limit: data is saved on one device only. Contemporary songs and team names are made-up samples.
 
 - js/book.js: songs 1 to 10 of the DJNC New Book (trial, lyrics only). The songs and lyrics remain the property of their writers and copyright holders.
+
+- js/project.js: projector view for a laptop (lyrics only) and "To laptop", which sends one service and its songs inside a link. No account or server.
