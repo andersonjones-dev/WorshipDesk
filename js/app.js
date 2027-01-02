@@ -34,6 +34,7 @@
     W.project.close();
     view.innerHTML = r.name === 'songs' ? W.songs.library() : r.name === 'song' ? W.songs.page(r.id) : r.name === 'service' ? W.services.planner(r.id) : r.name === 'live' ? W.live.view(r.id) : r.name === 'team' ? W.team.view() : W.services.home();
     if (!W.canEdit() && r.name !== 'live') view.insertAdjacentHTML('afterbegin', `<div class="memberbar" role="status"><span><b>Member view</b>Adding and editing are off.</span>${W.state.members.some(x => x.leader) ? '<button data-act="switch-back">Switch back</button>' : ''}</div>`);
+    if (r.name === 'services' && W.share.joined()) view.insertAdjacentHTML('afterbegin', '<button class="btn outline wide" data-act="team-open">Open your team’s service</button>');
     chrome(r);
     if (fresh) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
     view.scrollTop = scroll[r.hash] || 0;
@@ -65,7 +66,7 @@
     'live-chords':() => { W.state.chords = !W.state.chords; W.save(); render(); },
     'follow-choose':() => W.follow.choose(), 'follow-run':() => W.follow.run(), 'follow-speed':b => W.follow.speed(Number(b.dataset.v)), 'follow-chorus':() => W.follow.chorus(),
     'follow-part':b => W.follow.part(W.live.song(), Number(b.dataset.v)), 'follow-next':() => W.follow.next(W.live.song()),
-    capo:() => { W.state.capo = !W.state.capo; if (W.state.capo) W.state.chords = true; W.save(); render(); }, share:() => W.services.share(svc()),
+    capo:() => { W.state.capo = !W.state.capo; if (W.state.capo) W.state.chords = true; W.save(); render(); }, share:() => W.services.share(svc()), 'team-link':() => W.share.leaderSheet(), 'team-open':() => W.share.open(),
     'switch-back':() => { const m = W.state.members.find(x => x.leader); if (!m) return; W.state.me = m.id; W.save(); render(); W.ui.toast('Planner view is back'); },
     'chords-pick':b => W.chords.forSong(b.dataset.id), 'order-edit':b => W.follow.editOrder(b.dataset.id), checked:b => { delete W.song(b.dataset.id).doubt; W.save(); render(); W.ui.toast('Marked as checked'); },
     'live-size':b => { W.state.liveSize = Math.round(Math.max(.8, Math.min(1.8, W.state.liveSize + Number(b.dataset.v))) * 10) / 10; W.save(); render(); },
@@ -95,4 +96,5 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => theme());
   W.app = { render, route, theme };
   theme(); if (location.hash.startsWith('#get=')) W.project.receive(); else render();
+  W.share.start();
 })(window.W = window.W || {});

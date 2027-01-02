@@ -110,7 +110,7 @@
     <div class="split"><div class="side"><div class="hero">${dateBlock(v)}<h1>${esc(v.title)}</h1></div>
     <div class="pair"><button class="btn outline" data-act="preview">${icon('eye')}Preview</button><a class="btn gold" href="#live-${id}">${icon('play')}Lead live</a></div>
     <div class="pair"><a class="btn outline" href="#project-${id}">${icon('screen')}Project</a><button class="btn outline" data-act="send">${icon('next')}To laptop</button></div>
-    <button class="btn outline wide" data-act="share">Share setlist</button>
+    ${W.canEdit() ? '<div class="pair"><button class="btn outline" data-act="share">Share setlist</button><button class="btn outline" data-act="team-link">Team link</button></div>' : '<button class="btn outline wide" data-act="share">Share setlist</button>'}
     ${W.canEdit() ? '' : yourPart(v)}</div><div class="main-col">
     <div class="seg3" role="tablist">${[['order','Order'],['team','Team'],['notes','Notes']].map(([k,t]) => `<button role="tab" data-act="stab" data-v="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
     ${tab === 'order' ? orderTab(v) : tab === 'team' ? teamTab(v) : notesTab(v)}</div></div>`;
@@ -196,7 +196,7 @@
   }
   /* The phone's own share menu (WhatsApp and so on); copying where there is none. */
   async function share(v) {
-    const text = asText(v);
+    const text = asText(v) + (W.share.link() ? '\n\nLive plan: ' + W.share.link() : '');
     if (navigator.share) try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
     U().copy(text, 'Setlist copied. Paste it into WhatsApp.');
   }

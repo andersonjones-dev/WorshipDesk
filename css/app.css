@@ -286,9 +286,9 @@ button.ring{background:none;color:inherit}
 /* ---------- follow: auto-scroll and big part buttons ---------- */
 .followpick{align-self:center;min-height:44px;padding:0 18px;font-size:12px;letter-spacing:.04em;color:var(--mute)}
 .stage.following{padding-bottom:50%}
-.flow .part+.part{margin-top:28px}
-.flow .part .chart{margin-top:0}.stage .flow{margin-top:24px}
-.part.chorus{border-left:3px solid var(--amber);padding-left:12px}
+.flow .spart+.spart{margin-top:28px}
+.flow .spart .chart{margin-top:0}.stage .flow{margin-top:24px}
+.spart.chorus{border-left:3px solid var(--amber);padding-left:12px}
 .followbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;flex:none}
 .followbar button,.steps button{min-height:48px;padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--surface);font-size:14px}
 .followbar .go{font-weight:600;min-width:84px}
@@ -337,3 +337,17 @@ button.ring{background:none;color:inherit}
 .pk-copy{display:block;min-height:44px;margin:0 0 6px;padding:0 14px;border-radius:22px;border:1px solid var(--line);font-size:13px;color:var(--accent-ink)}
 .stage .capo{display:inline-block;min-height:44px;margin-top:10px;padding:0 16px;border-radius:22px;border:1px solid var(--line);font-size:13px}.stage .capo[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
 .memberbar{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:8px 10px 8px 14px;border:1px solid var(--amber);border-radius:var(--r-m);font-size:13px}.memberbar span{flex:1}.memberbar b{display:block;font-size:15px}.memberbar button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);font-weight:600}
+
+/* ---------- team link: the member's view ---------- */
+.teamview{position:absolute;inset:0;z-index:20;overflow-y:auto;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) max(18px,calc(50% - 300px)) max(28px,env(safe-area-inset-bottom))}
+.teamview h1{font-size:28px;font-weight:300;line-height:1.25;margin:4px 0}
+.tv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:13px;color:var(--mute)}.tv-top button:not(.ib){min-height:44px;color:var(--accent-ink)}
+.tv-part{border-left:3px solid var(--amber);padding:6px 12px;margin-top:14px}
+.tv-list{list-style:none;padding:0;margin:0}.tv-list li{border-bottom:1px solid var(--line)}.tv-list li.sec{padding:12px 0;color:var(--mute);font-size:14px}.tv-list li.sec small{display:block}
+.tv-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;text-align:left}.tv-list em{font-style:normal;color:var(--mute);width:20px;font-size:14px}.tv-list span{flex:1;min-width:0}.tv-list b{display:block;font-weight:500}.tv-list small{display:block;color:var(--mute);font-size:13px}.tv-list strong{font-size:20px;font-weight:300}
+.tv-list button.mine{box-shadow:inset 3px 0 0 var(--amber);padding-left:10px;background:rgba(255,189,80,.09)}
+.tv-list i{font-style:normal;border:1px solid var(--amber);border-radius:10px;padding:0 8px;color:var(--ink);font-size:12px}
+.tv-roles div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.tv-roles dt{color:var(--mute)}
+.tv-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tv-tools button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);font-size:14px}.tv-tools button[aria-pressed="true"]{border-color:var(--amber)}
+.teamview .spart{margin-top:24px}
+.teamlink{font-size:13px;color:var(--accent-ink);word-break:break-all;margin:10px 0;user-select:all;-webkit-user-select:all}

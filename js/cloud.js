@@ -52,7 +52,7 @@
       let out = [];
       if (c.stamp) out = await call(TABLE + '?updated_at=eq.' + encodeURIComponent(c.stamp), Object.assign({ method: 'PATCH', body: { data } }, opts));
       else try { out = await call(TABLE, Object.assign({ method: 'POST', body: { data } }, opts)); } catch (e) { if (e.status !== 409) throw e; }
-      if (out.length) done(out[0].updated_at, h); else { c.linked = false; c.clash = true; keep(); U().toast('Backup paused. Open Settings to choose which copy to keep.'); }
+      if (out.length) { done(out[0].updated_at, h); W.share && W.share.publish(); } else { c.linked = false; c.clash = true; keep(); U().toast('Backup paused. Open Settings to choose which copy to keep.'); }
     } catch (e) { problem = e.message; keep(); }
     finally { busy = false; if (again) { again = false; changed(); } }
   }
@@ -106,10 +106,12 @@
     now: () => upload().then(() => U().toast(problem || (c.linked ? 'Backed up' : 'Choose which copy to keep'))),
     fetch: () => U().confirm('Use the cloud copy?', 'Songs, services and team on this device will be replaced with the cloud backup.', 'Restore', () => download().catch(fail)),
     mine: () => U().confirm('Replace the cloud copy?', 'The cloud backup will be replaced with what is on this device.', 'Replace', () => upload(true).then(() => U().toast(problem || 'Backed up'))),
-    signout: () => U().confirm('Sign out?', 'Your data stays on this device and in the cloud. New changes will not be backed up.', 'Sign out', () => { const t = c.token; c = {}; problem = ''; clearTimeout(timer); keep(); call('/auth/v1/logout?scope=local', { method: 'POST', token: t }).catch(() => {}); })
+    signout: () => U().confirm('Sign out?', 'Your data stays on this device and in the cloud. New changes will not be backed up.', 'Sign out', () => { const t = c.token; c = {}; W.share.forget(); problem = ''; clearTimeout(timer); keep(); call('/auth/v1/logout?scope=local', { method: 'POST', token: t }).catch(() => {}); })
   };
   addEventListener('online', () => changed());
   addEventListener('load', () => changed());
   document.addEventListener('visibilitychange', () => { if (document.hidden && c.linked) { clearTimeout(timer); upload(); } });
-  W.cloud = { panel, on, changed, unlink, snapshot, watch: fn => redraw = fn };
+  /* True only if the cloud backup is the one this device last wrote or restored. */
+  async function current() { if (!signedIn() || !c.linked) return false; const r = await row(); return !!r && r.updated_at === c.stamp; }
+  W.cloud = { panel, on, changed, unlink, snapshot, signIn, signedIn, current, auth: token, request: call, watch: fn => redraw = fn };
 })(window.W = window.W || {});

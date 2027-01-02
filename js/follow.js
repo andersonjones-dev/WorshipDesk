@@ -31,7 +31,7 @@
     const list = mode() === 'scroll' ? sequence(song) : parts(song);
     const cp = W.state.capo && song.key && key ? W.music.capo(key) : null, src = song.key; if (cp && cp.fret) key = cp.shape;
     if (!list.length) return U().chart(song, key, chords);
-    return '<div class="flow">' + list.map((p, n) => `<div class="part${p.chorus ? ' chorus' : ''}" data-n="${n}" data-i="${p.i}">${U().chart({ chart: p.raw, key: song.key }, key, chords)}</div>`).join('') + '</div>';
+    return '<div class="flow">' + list.map((p, n) => `<div class="spart${p.chorus ? ' chorus' : ''}" data-n="${n}" data-i="${p.i}">${U().chart({ chart: p.raw, key: song.key }, key, chords)}</div>`).join('') + '</div>';
   }
   function bar(song, itemId) {
     if (item !== itemId) { item = itemId; pos = 0; stop(); }
@@ -63,8 +63,8 @@
   function run() { if (running) return stop(); const st = stage(); if (!st) return; running = true; last = 0; acc = st.scrollTop; label(); raf = requestAnimationFrame(tick); }
   function speed(n) { W.state.speed = Math.max(1, Math.min(6, (W.state.speed || 2) + n)); W.save(); W.app.render(); }
   function jump(el) { const st = stage(); if (!st || !el) return; acc = Math.max(0, topOf(el)); last = 0; if (running) st.scrollTop = acc; else st.scrollTo({ top: acc, behavior: 'smooth' }); }
-  function chorus() { const all = [...document.querySelectorAll('.part.chorus')], st = stage(); jump(all.find(e => topOf(e) > st.scrollTop + 40) || all[all.length - 1]); }
-  const show = i => jump(document.querySelector(`.part[data-i="${i}"]`));
+  function chorus() { const all = [...document.querySelectorAll('.spart.chorus')], st = stage(); jump(all.find(e => topOf(e) > st.scrollTop + 40) || all[all.length - 1]); }
+  const show = i => jump(document.querySelector(`.spart[data-i="${i}"]`));
   function part(song, i) { const o = order(song); let n = o.indexOf(i, pos); if (n < 0) n = o.indexOf(i); if (n >= 0) pos = n; W.app.render(); show(i); }
   function next(song) { const o = order(song); if (pos + 1 >= o.length) return; pos++; W.app.render(); show(o[pos]); }
   /* A finger on the words means the musician has taken over. */
