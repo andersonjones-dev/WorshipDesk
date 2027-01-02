@@ -29,6 +29,7 @@
 
   function chart(song, key, chords) {
     const list = mode() === 'scroll' ? sequence(song) : parts(song);
+    const cp = W.state.capo && song.key && key ? W.music.capo(key) : null, src = song.key; if (cp && cp.fret) key = cp.shape;
     if (!list.length) return U().chart(song, key, chords);
     return '<div class="flow">' + list.map((p, n) => `<div class="part${p.chorus ? ' chorus' : ''}" data-n="${n}" data-i="${p.i}">${U().chart({ chart: p.raw, key: song.key }, key, chords)}</div>`).join('') + '</div>';
   }

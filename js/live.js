@@ -2,6 +2,7 @@
 (function (W) {
   const U = () => W.ui;
   let at = 0, sid = '', local = {}, lock = null, from = '';
+  const chorded = s => /\[[^\]]+\]/.test(s.chart);
   const keyFor = i => local[i.id] || W.itemKey(i);
   const name = i => i.type === 'song' ? (W.song(i.songId) || {}).title : i.title;
 
@@ -18,6 +19,7 @@
       ${s ? `<button class="followpick" data-act="follow-choose">Follow: ${({ off:'neither', scroll:'auto-scroll', buttons:'big buttons' })[W.follow.mode()]}</button>` : ''}
       <div class="stage${s && W.follow.mode() !== 'off' ? ' following' : ''}" id="stage">${s ? '' : `<div class="big" aria-hidden="true">${String(at + 1).padStart(2, '0')}</div>`}<h1>${esc(name(it))}</h1>
         ${s ? `<p class="meta">${keyFor(it) ? 'Key ' + esc(keyFor(it)) : 'Song ' + esc(W.tag(s, ''))}${s.tempo ? ` · ${s.tempo} bpm` : ''}${s.meter ? ' · ' + esc(s.meter) : ''}${who ? ` · ${esc(who.name)} leads` : ''}</p>` : who ? `<p class="meta">${esc(who.name)} leads</p>` : ''}
+        ${s && s.key && chorded(s) && W.music.capo(keyFor(it)).fret ? `<button class="capo" data-act="capo" aria-pressed="${!!W.state.capo}">${W.state.capo ? `Showing ${W.music.capo(keyFor(it)).shape} shapes, capo ${W.music.capo(keyFor(it)).fret}` : `Guitar: show capo ${W.music.capo(keyFor(it)).fret} shapes`}</button>` : ''}
         ${it.note ? `<p class="cue">${esc(it.note)}</p>` : ''}
         ${s ? W.follow.chart(s, keyFor(it), W.state.chords) : ''}</div>
       ${s ? W.follow.bar(s, it.id) : ''}

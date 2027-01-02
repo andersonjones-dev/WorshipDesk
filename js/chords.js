@@ -62,14 +62,37 @@
     el = document.createElement('div'); el.className = 'picker'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Add chords');
     document.getElementById('layers').appendChild(el);
     const label = p => esc(p.chords.map(x => x.c).join(' '));
+    const sections = () => { const out = []; let s = null;
+      lines.forEach(l => { if (l.raw !== undefined) { if (/^#/.test(l.raw)) out.push(s = { name: l.raw.replace(/^#\s*/, ''), lines: [] }); return; }
+        if (!s) out.push(s = { name: '', lines: [] }); s.lines.push(l); });
+      return out.filter(x => x.lines.length).map((x, i) => Object.assign(x, { label: x.name || 'Part ' + (i + 1), first: x.lines[0].text.trim(), has: x.lines.some(l => l.chords.length) })); };
+    function copyFrom(i) {
+      const S = sections(), src = S[i], others = S.map((s, n) => n).filter(n => n !== i);
+      U().sheet({ title: 'Copy chords from ' + src.label,
+        html: () => `<p class="hint">Chords go on the same line and word. Chords already in the parts you tick are replaced.</p>${others.map(n => `<label class="switch"><input type="checkbox" value="${n}"><span><b>${esc(S[n].label)}</b><br><small>${esc(S[n].first)}</small></span></label>`).join('')}<p class="error" role="alert"></p><button class="btn wide" data-do="go">Copy chords</button>`,
+        on: { go: (b, sh) => { const picked = [...sh.body.querySelectorAll('input:checked')].map(x => Number(x.value));
+          if (!picked.length) { sh.body.querySelector('.error').textContent = 'Tick at least one part.'; return; }
+          let odd = false; picked.forEach(n => { odd = copySection(src, S[n]) || odd; }); sh.close(); draw(); toast(odd ? 'Copied. Some lines differ, so check them.' : 'Chords copied'); } } });
+    }
+    function copySection(a, b) {
+      let odd = a.lines.length !== b.lines.length;
+      b.lines.forEach((l, n) => { const from = a.lines[n]; if (!from) return; l.chords = [];
+        if (from.words.length !== l.words.length) odd = true;
+        from.words.forEach((w, j) => { pieces(from, w).forEach((p, k) => { if (!p.chords.length) return;
+          const tw = l.words[Math.min(j, l.words.length - 1)], tp = pieces(l, tw), at = tp[Math.min(k, tp.length - 1)].at;
+          p.chords.forEach(x => l.chords.push({ at, c: x.c })); }); }); });
+      return odd;
+    }
 
     function draw() {
       const body = el.querySelector('.pk-song'), panel = el.querySelector('.pk-sheet .pk-body');
       const y = body ? body.scrollTop : 0, py = panel ? panel.scrollTop : 0;
-      let n = 0;
+      let n = 0, si = -1; const S = sections(), starts = new Map(S.map((s, i) => [s.lines[0], i]));
       const song = view ? U().chart({ chart: write(lines), key }, key, true) : lines.map(l => {
         if (l.raw !== undefined) return /^#/.test(l.raw) ? `<h4>${esc(l.raw.replace(/^#\s*/, ''))}</h4>` : '';
-        return '<div class="pk-line">' + l.words.map(w => { const i = n++; return `<button class="pk-word${i === cur ? ' on' : ''}" data-word="${i}">${pieces(l, w).map(p => `<span class="pk-u"><b>${label(p)}</b><span>${esc(p.text) || '&nbsp;'}</span></span>`).join('')}</button>`; }).join('') + '</div>';
+        si = starts.has(l) ? starts.get(l) : si;
+        const copy = starts.has(l) && S.length > 1 && S[si].has ? `<button class="pk-copy" data-copy="${si}">Copy these chords to other parts</button>` : '';
+        return copy + '<div class="pk-line">' + l.words.map(w => { const i = n++; return `<button class="pk-word${i === cur ? ' on' : ''}" data-word="${i}">${pieces(l, w).map(p => `<span class="pk-u"><b>${label(p)}</b><span>${esc(p.text) || '&nbsp;'}</span></span>`).join('')}</button>`; }).join('') + '</div>';
       }).join('');
       let sheet = '';
       if (cur >= 0) {
@@ -102,6 +125,7 @@
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
       if (d.word !== undefined) return go(Number(d.word));
+      if (d.copy !== undefined) return copyFrom(Number(d.copy));
       if (d.syl !== undefined) { sel = Number(d.syl); return draw(); }
       if (d.remove !== undefined) { all[cur][0].chords.splice(Number(d.remove), 1); return draw(); }
       if (d.chord) return add(d.chord);

@@ -62,7 +62,7 @@
 
   async function download() {
     const r = await row(); if (!r) throw new Error('There is no cloud backup yet.');
-    const mine = { theme: W.state.theme, nav: W.state.nav, follow: W.state.follow, speed: W.state.speed, liveSize: W.state.liveSize, chords: W.state.chords };
+    const mine = { theme: W.state.theme, nav: W.state.nav, follow: W.state.follow, capo: W.state.capo, speed: W.state.speed, liveSize: W.state.liveSize, chords: W.state.chords };
     c.linked = false; keep();
     W.restore(JSON.stringify(r.data));
     Object.assign(W.state, mine); c.linked = true; W.save();

@@ -110,6 +110,7 @@
     <div class="split"><div class="side"><div class="hero">${dateBlock(v)}<h1>${esc(v.title)}</h1></div>
     <div class="pair"><button class="btn outline" data-act="preview">${icon('eye')}Preview</button><a class="btn gold" href="#live-${id}">${icon('play')}Lead live</a></div>
     <div class="pair"><a class="btn outline" href="#project-${id}">${icon('screen')}Project</a><button class="btn outline" data-act="send">${icon('next')}To laptop</button></div>
+    <button class="btn outline wide" data-act="share">Share setlist</button>
     ${W.canEdit() ? '' : yourPart(v)}</div><div class="main-col">
     <div class="seg3" role="tablist">${[['order','Order'],['team','Team'],['notes','Notes']].map(([k,t]) => `<button role="tab" data-act="stab" data-v="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
     ${tab === 'order' ? orderTab(v) : tab === 'team' ? teamTab(v) : notesTab(v)}</div></div>`;
@@ -188,8 +189,16 @@
   function asText(v) {
     let n = 0;
     return [v.title, U().fmtDate(v.date, true) + (v.time ? ', ' + U().fmtTime(v.time) : ''), '',
-      ...v.items.map(i => i.type === 'song' ? `${++n}. ${titleOf(i)} (${W.itemKey(i)})` : `• ${i.title}${i.note ? ': ' + i.note : ''}`), '',
+      ...v.items.map(i => { if (i.type !== 'song') return `• ${i.title}${i.note ? ': ' + i.note : ''}`;
+        const k = W.itemKey(i), who = i.leaderId && W.member(i.leaderId);
+        return `${++n}. ${titleOf(i)}${k ? ' (' + k + ')' : ''}${who ? ', ' + who.name : ''}`; }), '',
       ...v.roles.map(r => `${r.role}: ${(W.member(r.memberId) || {}).name || 'open'}`), v.notes ? '\n' + v.notes : ''].join('\n').trim();
+  }
+  /* The phone's own share menu (WhatsApp and so on); copying where there is none. */
+  async function share(v) {
+    const text = asText(v);
+    if (navigator.share) try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    U().copy(text, 'Setlist copied. Paste it into WhatsApp.');
   }
   function preview(v) {
     const { esc } = U(); let words = false;
@@ -236,5 +245,5 @@
     document.querySelector(`.item[data-id="${id}"] .grip`).focus();
   }
 
-  W.services = { home, pick, next, dateBlock, planner, edit, addSong, addSection, item, role, preview, drag, keyMove, tabOf, sorted, asText };
+  W.services = { home, pick, next, dateBlock, planner, edit, addSong, addSection, item, role, preview, share, drag, keyMove, tabOf, sorted, asText };
 })(window.W = window.W || {});

@@ -29,5 +29,11 @@
     });
     return out;
   }
-  W.music = { MAJOR, MINOR, steps, shiftKey, chord, parse, keysLike };
+  /* Easy open shapes for a guitar: the lowest capo that gives one. */
+  function capo(key) {
+    if (!key) return null;
+    const shapes = /m$/.test(key) ? ['Am','Em','Dm'] : ['C','G','D','A','E'];
+    return shapes.map(shape => ({ shape, fret: (idx(root(key)) - idx(root(shape)) + 12) % 12 })).sort((a, b) => a.fret - b.fret)[0];
+  }
+  W.music = { capo, MAJOR, MINOR, steps, shiftKey, chord, parse, keysLike };
 })(window.W = window.W || {});
